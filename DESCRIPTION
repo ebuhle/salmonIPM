@@ -47,8 +47,8 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
-RoxygenNote: 7.3.2
 Roxygen: list(markdown = TRUE)
 NeedsCompilation: yes
 SystemRequirements: GNU make
 URL: https://ebuhle.github.io/salmonIPM/
+Config/roxygen2/version: 8.1.1

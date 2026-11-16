@@ -326,7 +326,7 @@ transformed parameters {
     {
       if(pop_year[i] <= max_MSage)
       {
-        int aa[N_MSage] = seq((sa - 1)*N_MSage + 1, sa*N_MSage); // slice of q_GR_init for smolt age sa
+        array[N_MSage] int aa = seq((sa - 1)*N_MSage + 1, sa*N_MSage); // slice of q_GR_init for smolt age sa
         ss = (pop[i] - 1)*max_MSage + pop_year[i];
         q_GR_orphan = append_row(sum(head(q_GR_init[ss][aa], N_MSage - N_orphan_MSage + 1)), 
                                  tail(q_GR_init[ss][aa], N_orphan_MSage - 1));
@@ -458,7 +458,7 @@ generated quantities {
   vector[RRS[2]*N_pop] delta_Mmax;    // H vs. W discount in log maximum recruitment
   array[N_pop] corr_matrix[N_Mage-1] R_p_M; // correlation matrices of log-ratio smolt age distns
   array[N_pop] corr_matrix[N_Mage] R_MS; // correlation matrices of logit SAR by smolt age
-  corr_matrix[N_Mage*(N_MSage-1)] R_p_MS[N_pop]; // correlation matrices of log-ratio ocean age distns
+  array[N_pop] corr_matrix[N_Mage*(N_MSage-1)] R_p_MS; // correlation matrices of log-ratio ocean age distns
   vector[N] LL_M_obs;        // pointwise log-likelihood of smolts
   vector[N] LL_n_Mage_obs;   // pointwise log-likelihood of smolt age frequencies
   vector[N] LL_S_obs;        // pointwise log-likelihood of spawners

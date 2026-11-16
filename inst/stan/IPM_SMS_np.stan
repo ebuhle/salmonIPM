@@ -28,7 +28,7 @@ data {
   array[N] row_vector[K_M] X_M;        // smolt recruitment covariates
   // smolt abundance
   int<lower=1,upper=N> N_M_obs;        // number of cases with non-missing smolt abundance obs 
-  int<lower=1,upper=N> which_M_obs[N_M_obs]; // cases with non-missing smolt abundance obs
+  array[N_M_obs] int<lower=1,upper=N> which_M_obs; // cases with non-missing smolt abundance obs
   vector<lower=0>[N] M_obs;            // observed annual smolt abundance (not density)
   array[3] real prior_tau_M;           // prior mean, scale, shape for smolt observation error SD
   // SAR (sMolt-Spawner survival)
@@ -166,7 +166,7 @@ transformed parameters {
   vector<lower=0,upper=1>[N] B_rate_all; // true broodstock take rate in all years
   // spawner age structure
   array[N_pop] vector[N_age-1] mu_alr_p; // population mean log ratio age distributions
-  simplex[N_age] p[N];                 // true adult age distributions by outmigration year
+  array[N] simplex[N_age] p;                 // true adult age distributions by outmigration year
   matrix<lower=0,upper=1>[N,N_age] q;  // true spawner age distributions
   
   // Pad p_HOS and B_rate
