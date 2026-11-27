@@ -70,7 +70,7 @@ pars1 <- list(mu_alpha = 1.7, sigma_alpha = 0, mu_Rmax = 7, sigma_Rmax = 0,
 
 ## @knitr SR_data_struct
 df1 <- data.frame(pop = 1, year = 1:N + 2020 - N,
-                  A = 1, p_HOS = 0, B_rate = 0,
+                  A = 1, p_HOS = 0, b = 0,
                   F_rate = rbeta(N, 1, 4),
                   n_age_obs = runif(N, 10, 100),
                   n_HW_obs = 0)
@@ -254,7 +254,7 @@ pars2 <- list(mu_alpha = 1.7, sigma_alpha = 0, mu_Rmax = 7, sigma_Rmax = 0,
 
 ## @knitr age_data_struct
 df2 <- data.frame(pop = 1, year = 1:N + 2020 - N,
-                  A = 1, p_HOS = 0, B_rate = 0,
+                  A = 1, p_HOS = 0, b = 0,
                   F_rate = rbeta(N, 3, 2),
                   n_age_obs = 0, #runif(N, 10, 100),
                   n_HW_obs = 0)

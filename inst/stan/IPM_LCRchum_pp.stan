@@ -83,7 +83,6 @@ data {
   array[N_D_pop] int<lower=1,upper=max(pop)> which_D_pop; // destination pop IDs (complement of which_H_pop)
   int<lower=0,upper=N> N_B;             // number of cases with B_take > 0
   array[N_B] int<lower=1,upper=N> which_B; // cases with B_take > 0
-  vector[N_B] B_take_obs;               // observed broodstock take of wild adults
   vector<lower=0,upper=1>[N_age] age_B; // is age a (non)selected (0/1) in broodstock?
   array[max(year)] matrix<lower=0,upper=1>[max(pop),max(pop)] P_B; // conditional broodstock transfer matrices
 }

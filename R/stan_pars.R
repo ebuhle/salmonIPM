@@ -55,7 +55,7 @@ stan_pars <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
                 "mu_SS","beta_SS","rho_SS","sigma_year_SS","sigma_SS","tau"),
       group = c("alpha","alpha_W","alpha_H","delta_alpha","Rmax","Rmax_W","Rmax_H","delta_Rmax",
                 "eta_year_R","mu_pop_p","eta_year_SS"),
-      states = c("R","p","s_SS","S","p_HOS","q")
+      states = c("R","p","s_SS","S","q","p_HOS")
     ),
     
     IPM_SMS_np = list(

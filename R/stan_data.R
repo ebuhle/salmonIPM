@@ -23,7 +23,7 @@
 #'              R_pop_p = diag(2), sigma_p = c(0.5, 0.5), R_p = diag(2), S_init_K = 0.7)
 #' 
 #' fd <- data.frame(pop = rep(1:N_pop, each = N_year), year = rep(1:N_year, N_pop),
-#'                  A = 1, p_HOS = 0, F_rate = rbeta(N,7,3), B_rate = 0,
+#'                  A = 1, p_HOS = 0, F_rate = rbeta(N,7,3), b = 0,
 #'                  n_age_obs = 50, n_HW_obs = 0)
 #' 
 #' sim_out <- simIPM(pars = pars, fish_data = fd, N_age = 3, max_age = 5)
@@ -646,7 +646,7 @@ stan_data <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
                 #   pop_fwd = as.vector(fish_data_fwd$pop),
                 #   year_fwd = as.vector(fish_data_fwd$year),
                 #   A_fwd = as.vector(fish_data_fwd$A),
-                #   B_rate_fwd = as.vector(fish_data_fwd$B_rate),
+                #   b_fwd = as.vector(fish_data_fwd$b),
                 #   F_rate_fwd = as.vector(fish_data_fwd$F_rate),
                 #   p_HOS_fwd = as.vector(fish_data_fwd$p_HOS),
                 #   # recruitment

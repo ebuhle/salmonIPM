@@ -76,7 +76,7 @@ pars1pop <- list(mu_alpha = 2, sigma_alpha = 0, mu_Rmax = 7, sigma_Rmax = 0,
 
 ## @knitr singlepop_data_struct
 df1pop <- data.frame(pop = 1, year = 1:N + 2020 - N,
-                     A = 1, p_HOS = 0, B_rate = 0,
+                     A = 1, p_HOS = 0, b = 0,
                      F_rate = rbeta(N, 3, 2),
                      n_age_obs = runif(N, 10, 100),
                      n_HW_obs = 0)
@@ -341,7 +341,7 @@ dfNpop <- data.frame(pop = rep(LETTERS[1:N_pop], each = N_year),
                      year = rep(1:N_year + 2020 - N_year, N_pop),
                      A = rep(runif(N_pop, 10, 100), each = N_year), 
                      p_HOS = c(rep(0, N/2), runif(N/2, 0, 0.5)), 
-                     B_rate = c(rep(0, N/2), rbeta(N/2, 1, 19)),
+                     b = c(rep(0, N/2), rbeta(N/2, 1, 19)),
                      F_rate = rbeta(N, 3, 2),
                      n_age_obs = replace(runif(N, 10, 100), sample(N, N/10), 0),
                      n_HW_obs = c(rep(0, N/2), runif(N/2, 10, 100)))

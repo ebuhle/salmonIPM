@@ -162,8 +162,8 @@ parameters {
   cholesky_factor_corr[N_age-1] L_p;     // Cholesky factor of correlation matrix of cohort log-ratio age distributions
   matrix[N,N_age-1] zeta_p;              // log-ratio cohort age distributions (Z-scores)
   // H/W composition, removals
-  vector<lower=0,upper=1>[N_H] p_HOS;     // true p_HOS in years which_H
-  vector<lower=0,upper=1>[N_B] B_rate;    // true broodstock take rate when B_take > 0
+  vector<lower=0,upper=1>[N_H] p_HOS;    // true p_HOS in years which_H
+  vector<lower=0,upper=1>[N_B] b;        // true broodstock take rate when B_take > 0
   // initial states, observation error
   vector<lower=0>[smolt_age*N_pop] M_init; // true smolt abundance in years 1:smolt_age
   vector<lower=0>[max_ocean_age*N_pop] S_init; // true total spawner abundance in years 1:max_ocean_age
@@ -198,7 +198,7 @@ transformed parameters {
   vector<lower=0>[N] S_W;                // true total wild spawner abundance
   vector[N] S_H;                         // true total hatchery spawner abundance (can == 0)
   vector<lower=0>[N] S;                  // true total spawner abundance
-  vector<lower=0,upper=1>[N] B_rate_all; // true broodstock take rate in all years
+  vector<lower=0,upper=1>[N] b_all;      // true broodstock take rate in all years
   // spawner age structure
   row_vector[N_age-1] mu_alr_p;          // mean of log-ratio cohort age distributions
   matrix[N_pop,N_age-1] mu_pop_alr_p;    // population mean log-ratio age distributions
@@ -254,11 +254,11 @@ transformed parameters {
   // annual population-specific SAR
   s_MS = inv_logit(logit(mu_MS) + mat_lmult(X_MS, beta_MS) + eta_year_MS[year] + zeta_MS*sigma_MS);
   
-  // Pad p_HOS and B_rate
+  // Pad p_HOS and b
   p_HOS_all = rep_vector(0,N);
   p_HOS_all[which_H] = p_HOS;
-  B_rate_all = rep_vector(0,N);
-  B_rate_all[which_B] = B_rate;
+  b_all = rep_vector(0,N);
+  b_all[which_B] = b;
   
   // Multivariate Matt trick for age vectors (pop-specific mean and within-pop, time-varying)
   mu_alr_p = to_row_vector(log(head(mu_p, N_age-1)) - log(mu_p[N_age]));
@@ -301,7 +301,7 @@ transformed parameters {
         S_W_a[a] = S_init[ii]*(1 - p_HOS_all[i])*q_orphan[a - (N_age - N_orphan_age)];
       else // use recruitment process model
         S_W_a[a] = M[i-ocean_ages[a]]*s_MS[i-ocean_ages[a]]*p[i-ocean_ages[a],a] * 
-                   (1 - age_F[a]*F_rate[i])*(1 - age_B[a]*B_rate_all[i]);
+                   (1 - age_F[a]*F_rate[i])*(1 - age_B[a]*b_all[i]);
     }
     
     // Total spawners and age structure
@@ -364,8 +364,8 @@ model {
   to_vector(zeta_p) ~ std_normal();
 
   // removals
-  log_B_take = log(S_W[which_B]) + log(q[which_B,]*age_B) + logit(B_rate); 
-  // implies B_take[i] = S_W[i] * (q[i,] * ageB) * B_rate[i] / (1 - B_rate[i])
+  log_B_take = log(S_W[which_B]) + log(q[which_B,]*age_B) + logit(b); 
+  // implies B_take[i] = S_W[i] * (q[i,] * ageB) * b[i] / (1 - b[i])
   B_take_obs ~ lognormal(log_B_take, 0.05); // penalty to force pred and obs broodstock take to match 
 
   // initial states

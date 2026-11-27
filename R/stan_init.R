@@ -26,7 +26,7 @@
 #'              R_pop_p = diag(2), sigma_p = c(0.5, 0.5), R_p = diag(2), S_init_K = 0.7)
 #' 
 #' fd <- data.frame(pop = rep(1:N_pop, each = N_year), year = rep(1:N_year, N_pop),
-#'                  A = 1, p_HOS = 0, F_rate = rbeta(N,7,3), B_rate = 0,
+#'                  A = 1, p_HOS = 0, F_rate = rbeta(N,7,3), b = 0,
 #'                  n_age_obs = 50, n_HW_obs = 0)
 #' 
 #' sim_out <- simIPM(pars = pars, fish_data = fd, N_age = 3, max_age = 5)
@@ -101,9 +101,9 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
     S_W_obs <- S_obs*(1 - p_HOS_all)
     B_take_all <- replace(rep(0,N), which_B, B_take_obs)
     # run reconstruction assumes all ages fully selected by fishery and broodstock
-    B_rate <- pmin(pmax(B_take_obs / (S_W_obs[which_B] + B_take_obs), 0.01), 0.99)
-    B_rate <- replace(B_rate, is.na(B_rate), mean(B_rate, na.rm = TRUE))
-    B_rate_all <- replace(rep(0,N), which_B, B_rate)
+    b <- pmin(pmax(B_take_obs / (S_W_obs[which_B] + B_take_obs), 0.01), 0.99)
+    b <- replace(b, is.na(b), mean(b, na.rm = TRUE))
+    b_all <- replace(rep(0,N), which_B, b)
     # iteroparous models: ignore repeat spawner age structure in run reconstruction
     rr_dat <- run_recon(data.frame(pop = pop, A = A, year = year, 
                                    S_obs = S_obs, n_age_obs[,1:N_age], 
@@ -149,8 +149,8 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
     p_HOS_all <- rep(0,N)
     p_HOS_all[which_H] <- p_HOS_obs
     S_W_obs <- S_obs*(1 - p_HOS_all)
-    B_rate <- pmin(pmax(B_take_obs / (S_W_obs[which_B] + B_take_obs), 0.01), 0.99)
-    B_rate[is.na(B_rate)] <- 0.1
+    b <- pmin(pmax(B_take_obs / (S_W_obs[which_B] + B_take_obs), 0.01), 0.99)
+    b[is.na(b)] <- 0.1
   }
   
   if(stan_model == "IPM_LCRchum_pp") {
@@ -193,7 +193,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_SS = if(iter) as.vector(scale(qlogis(s_SS))) else array(numeric(0)),
         # H/W composition, removals
         p_HOS = p_HOS_obs,
-        B_rate = B_rate,
+        b = b,
         # initial spawners, observation error
         S_init = rep(median(S_obs_noNA), max_age*N_pop),
         q_init = matrix(colMeans(q_obs), max_age*N_pop, N_age, byrow = TRUE),
@@ -242,7 +242,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_SS = if(iter) as.vector(scale(qlogis(s_SS))) else array(numeric(0)),
         # H/W composition, removals
         p_HOS = p_HOS_obs,
-        B_rate = B_rate,
+        b = b,
         # initial spawners, observation error
         S_init = rep(median(S_obs_noNA), max_age*N_pop),
         q_init = matrix(colMeans(q_obs), max_age*N_pop, N_age, byrow = TRUE),
@@ -282,7 +282,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_p = zeta_p,
         # H/W composition, removals
         p_HOS = p_HOS_obs,
-        B_rate = B_rate,
+        b = b,
         # initial states, observation error
         M_init = array(rep(median(M_obs), smolt_age*N_pop)),
         S_init = array(rep(median(S_obs_noNA), (max_age - smolt_age)*N_pop)),
@@ -330,7 +330,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_p = zeta_p,
         # H/W composition, removals
         p_HOS = p_HOS_obs,
-        B_rate = B_rate,
+        b = b,
         # initial states, observation error
         M_init = array(rep(median(M_obs), smolt_age*N_pop)),
         S_init = array(rep(median(S_obs_noNA), (max_age - smolt_age)*N_pop)),
@@ -374,7 +374,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_p_MS = matrix(rnorm(N*N_Mage*(N_MSage - 1), 0, 0.5), N, N_Mage*(N_MSage - 1)),
         # H/W composition, removals
         p_HOS = p_HOS_obs,
-        B_rate = B_rate,
+        b = b,
         # initial states, observation error
         M_init = array(rep(median(M_obs), max_Mage*N_pop)),
         q_M_init = matrix(colMeans(q_M_obs, na.rm = TRUE), max_Mage*N_pop, N_Mage, byrow = TRUE),
@@ -435,7 +435,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_F = rnorm(N, 0, 0.3),
         # origin composition, removals
         p_D = p_D,
-        b = B_rate,
+        b = b,
         # initial states, observation error
         M_init = rep(tapply(M_obs, pop, median), each = smolt_age),
         S_init = rep(tapply(S_obs_noNA, pop, median), each = max_age - smolt_age),
@@ -486,7 +486,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
       #   zeta_p = zeta_p,
       #   # H/W composition, removals
       #   p_HOS = p_HOS_obs,
-      #   B_rate = B_rate,
+      #   b = b,
       #   # initial spawners, observation error
       #   S_init = rep(median(S_obs_noNA), (max_age - smolt_age)*N_pop),
       #   q_init = matrix(colMeans(q_obs), (max_age - smolt_age)*N_pop, N_age, byrow = TRUE),

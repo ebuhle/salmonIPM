@@ -169,7 +169,7 @@ parameters {
   matrix[N,N_Mage*(N_MSage-1)] zeta_p_MS;     //?// log-ratio ocean age errors (Z-scored)
   // H/W composition, removals
   vector<lower=0,upper=1>[N_H] p_HOS;         // true p_HOS in years which_H
-  vector<lower=0,upper=1>[N_B] B_rate;        // true broodstock take rate when B_take > 0
+  vector<lower=0,upper=1>[N_B] b;             // true broodstock take rate when B_take > 0
   // initial states, observation error
   vector<lower=0>[max_Mage*N_pop] M_init;     // true smolt abundance in years 1:max_Mage
   array[max_Mage*N_pop] simplex[N_Mage] q_M_init; // true smolt age distns in years 1:max_Mage
@@ -206,16 +206,16 @@ transformed parameters {
   vector<lower=0>[N] S_W;                // true total wild spawner abundance
   vector[N] S_H;                         // true total hatchery spawner abundance (can == 0)
   vector<lower=0>[N] S;                  // true total spawner abundance
-  vector<lower=0,upper=1>[N] B_rate_all; // true broodstock take rate in all years
+  vector<lower=0,upper=1>[N] b_all;      // true broodstock take rate in all years
   // spawner age structure
   matrix<lower=0,upper=1>[N,N_GRage] q_GR; // true Gilbert-Rich age distns of spawners
   matrix<lower=0,upper=1>[N,N_MSage] q_MS; // true ocean age distns of spawners
   
-  // Pad p_HOS and B_rate
+  // Pad p_HOS and b
   p_HOS_all = rep_vector(0,N);
   p_HOS_all[which_H] = p_HOS;
-  B_rate_all = rep_vector(0,N);
-  B_rate_all[which_B] = B_rate;
+  b_all = rep_vector(0,N);
+  b_all[which_B] = b;
   
   // S-R parameters including covariate effects
   if(RRS[1]) {
@@ -338,7 +338,7 @@ transformed parameters {
           S_W_a[sa,oa] = S_init[ss]*(1 - p_HOS_all[i])*q_GR_orphan[oa - (N_MSage - N_orphan_MSage)];
         else // use recruitment process model
           S_W_a[sa,oa] = M[i-MSages[oa]]*q_M[i-MSages[oa],sa]*s_MS[i-MSages[oa],sa]*p_MS[i-MSages[oa],sa][oa] * 
-                         (1 - MSage_F[oa]*F_rate[i])*(1 - MSage_B[oa]*B_rate_all[i]);
+                         (1 - MSage_F[oa]*F_rate[i])*(1 - MSage_B[oa]*b_all[i]);
       }
     }
     
@@ -412,8 +412,8 @@ model {
   to_vector(zeta_p_MS) ~ std_normal();
 
   // removals
-  log_B_take = log(S_W[which_B]) + log(q_MS[which_B,]*MSage_B) + logit(B_rate); 
-  // implies B_take[i] = S_W[i] * (q_MS[i,] * MSage_B) * B_rate[i] / (1 - B_rate[i])
+  log_B_take = log(S_W[which_B]) + log(q_MS[which_B,]*MSage_B) + logit(b); 
+  // implies B_take[i] = S_W[i] * (q_MS[i,] * MSage_B) * b[i] / (1 - b[i])
   B_take_obs ~ lognormal(log_B_take, 0.05); // penalty to force pred and obs broodstock take to match 
 
   // initial states (accounting for amalgamation of q_init to q_orphan)

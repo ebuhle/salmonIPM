@@ -71,7 +71,7 @@ dfNpop <- data.frame(pop = rep(LETTERS[1:N_pop], each = N_year),
                      year = rep(1:N_year + 2020 - N_year, N_pop),
                      A = rep(runif(N_pop, 10, 100), each = N_year), 
                      p_HOS = c(rep(0, N/2), runif(N/2, 0, 0.5)), 
-                     B_rate = c(rep(0, N/2), rbeta(N/2, 1, 19)),
+                     b = c(rep(0, N/2), rbeta(N/2, 1, 19)),
                      F_rate = rbeta(N, 3, 2),
                      n_age_obs = replace(runif(N, 10, 100), sample(N, N/10), 0),
                      n_HW_obs = c(rep(0, N/2), runif(N/2, 10, 100)))

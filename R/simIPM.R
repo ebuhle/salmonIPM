@@ -95,7 +95,7 @@
 #'   time-invariant within a population, but need not be.   
 #'   * `p_HOS`  True fraction of hatchery-origin spawners.
 #'   * `F_rate`  Total harvest rate (proportion) of natural-origin fish.   
-#'   * `B_rate`  Adult hatchery broodstock removal rate.
+#'   * `b`  Adult hatchery broodstock removal rate.
 #'   * `n_age_obs`  Number of spawners sampled for age composition.
 #'   * `n_HW_obs`  Number of spawners sampled for hatchery / wild origin.
 #'   * `...`  Additional variables to be used as covariates.  
@@ -389,14 +389,14 @@ simIPM <- function(life_cycle = c("SS","SSiter","SMS"),
     # broodstock removal and total spawners
     if(life_cycle == "SSiter")
     {      
-      B_take[i] <- sum(age_B * B_rate[i] * (S_M_a[i,] + S_K_a[i,]))
-      S_M_a[i,] <- S_M_a[i,] * (1 - age_B*B_rate[i]) 
-      S_K_a[i,] <- S_K_a[i,] * (1 - age_B*B_rate[i])
+      B_take[i] <- sum(age_B * b[i] * (S_M_a[i,] + S_K_a[i,]))
+      S_M_a[i,] <- S_M_a[i,] * (1 - age_B*b[i]) 
+      S_K_a[i,] <- S_K_a[i,] * (1 - age_B*b[i])
       S_W_a[i,] <- S_M_a[i,] + S_K_a[i,]
       S_W[i] <- sum(S_W_a[i,])
     } else {
-      B_take[i] <- sum(age_B * B_rate[i] * S_W_a[i,])
-      S_W_a[i,] <- S_W_a[i,] * (1 - age_B * B_rate[i]) 
+      B_take[i] <- sum(age_B * b[i] * S_W_a[i,])
+      S_W_a[i,] <- S_W_a[i,] * (1 - age_B * b[i]) 
       S_W[i] <- sum(S_W_a[i,])
     }
     S_H[i] <- S_W[i] * p_HOS[i] / (1 - p_HOS[i])
@@ -481,6 +481,6 @@ simIPM <- function(life_cycle = c("SS","SSiter","SMS"),
                       mu_pop_alr_p = mu_pop_alr_p, alr_p = alr_p, p = p, 
                       eta_year_SS = switch(life_cycle, SSiter = eta_year_SS, NULL),
                       s_SS = switch(life_cycle, SSiter = s_SS, NULL),
-                      B_rate = B_rate, p_HOS = p_HOS))
+                      b = b, p_HOS = p_HOS))
   )
 }

@@ -124,7 +124,7 @@ parameters {
   vector[iter*N] zeta_SS;                 // kelt survival process errors (Z-scored)
   // H/W composition, removals
   vector<lower=0,upper=1>[N_H] p_HOS;     // true p_HOS in years which_H
-  vector<lower=0,upper=1>[N_B] B_rate;    // true broodstock take rate when B_take > 0
+  vector<lower=0,upper=1>[N_B] b;         // true broodstock take rate when B_take > 0
   // initial spawners, observation error
   vector<lower=0>[max_age*N_pop] S_init;  // true total spawner abundance in years 1:max_age
   array[max_age*N_pop] simplex[N_age] q_init; // true W (maiden) age distribution in years 1:max_age
@@ -152,17 +152,17 @@ transformed parameters {
   vector<lower=0>[N] S_W;           // true total wild spawner abundance
   vector[N] S_H;                    // true total hatchery spawner abundance (can == 0)
   vector<lower=0>[N] S;             // true total spawner abundance
-  vector<lower=0,upper=1>[N] B_rate_all; // true broodstock take rate in all years
+  vector<lower=0,upper=1>[N] b_all; // true broodstock take rate in all years
   // spawner age structure
   array[N_pop] vector[N_age-1] mu_alr_p;  // population mean log ratio age distributions
   array[N] simplex[N_age] p;              // true cohort (maiden) age distributions
   matrix<lower=0,upper=1>[N,iter ? N_age*2 : N_age] q; // true W spawner or [maiden ... kelt] age distns
 
-  // Pad p_HOS and B_rate
+  // Pad p_HOS and b
   p_HOS_all = rep_vector(0,N);
   p_HOS_all[which_H] = p_HOS;
-  B_rate_all = rep_vector(0,N);
-  B_rate_all[which_B] = B_rate;
+  b_all = rep_vector(0,N);
+  b_all[which_B] = b;
 
   // S-R parameters including covariate effects
   if(RRS[1]) {
@@ -238,7 +238,7 @@ transformed parameters {
             S_M_a[a] = S_init[ii]*(1 - p_HOS_all[i])*q_orphan[a - (N_age - N_orphan_age)];
         }
         else // use recruitment process model
-          S_M_a[a] = R[i-ages[a]]*p[i-ages[a],a]*(1 - age_F[a]*F_rate[i])*(1 - age_B[a]*B_rate_all[i]);
+          S_M_a[a] = R[i-ages[a]]*p[i-ages[a],a]*(1 - age_F[a]*F_rate[i])*(1 - age_B[a]*b_all[i]);
       }
       
       // Kelts
@@ -247,7 +247,7 @@ transformed parameters {
       else  // use recruitment process model (pool plus group and max maiden age)
       {
         S_K_a[2:] = append_col(head(S_W_a[i-1,], N_age - 1), sum(tail(S_W_a[i-1,], 2))) * s_SS[i-1]; 
-        S_K_a = S_K_a .* (1 - age_F' * F_rate[i]) .* (1 - age_B' * B_rate_all[i]);
+        S_K_a = S_K_a .* (1 - age_F' * F_rate[i]) .* (1 - age_B' * b_all[i]);
       }
       
       S_W_a[i,] = S_M_a + S_K_a;    
@@ -261,7 +261,7 @@ transformed parameters {
         if(pop_year[i] <= ages[a]) // use initial values
           S_W_a[i,a] = S_init[ii]*(1 - p_HOS_all[i])*q_orphan[a - (N_age - N_orphan_age)];
         else  // use recruitment process model
-          S_W_a[i,a] = R[i-ages[a]]*p[i-ages[a],a]*(1 - age_F[a]*F_rate[i])*(1 - age_B[a]*B_rate_all[i]);
+          S_W_a[i,a] = R[i-ages[a]]*p[i-ages[a],a]*(1 - age_F[a]*F_rate[i])*(1 - age_B[a]*b_all[i]);
       }
       
       S_W[i] = sum(S_W_a[i,]);
@@ -324,8 +324,8 @@ model {
   to_vector(zeta_p) ~ std_normal();
 
   // removals
-  log_B_take = log(S_W_a[which_B,]*age_B) + logit(B_rate); 
-  // implies B_take[i] = (S_W_a[i] * ageB) * B_rate[i] / (1 - B_rate[i])
+  log_B_take = log(S_W_a[which_B,]*age_B) + logit(b); 
+  // implies B_take[i] = (S_W_a[i] * ageB) * b[i] / (1 - b[i])
   B_take_obs ~ lognormal(log_B_take, 0.05); // penalty to force pred and obs broodstock take to match 
 
   // initial spawners and (maiden) spawner age distribution
