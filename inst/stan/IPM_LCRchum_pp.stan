@@ -3,6 +3,7 @@ functions {
   #include /include/gnormal_lpdf.stan
   #include /include/mat_lmult.stan
   #include /include/row_sums.stan
+  #include /include/col_sums.stan
   #include /include/veq.stan
 }
 
@@ -210,7 +211,9 @@ parameters {
   real<lower=0> sigma_F;                 // annual SD of logit proportion female
   vector[N] zeta_F;                      // logit proportion females by outmigration year (Z-scores)
   // dispersal and translocation
-  array[N_O_pop] simplex[N_D_pop] p_D;   // P(dispersal from known origin o to destination d) 
+  array[N_O_pop] simplex[N_D_pop] mu_D;  // hyper-mean P(dispersal from known origin o to destination d) 
+  vector<lower=0>[N_O_pop] sigma_D;                 // hyper-SD of log-ratio dispersal probabilities
+  array[N_year,N_D_pop-1,N_O_pop] real zeta_D; // log-ratio annual dispersal probabilities (Z-scores)
   vector<lower=0,upper=1>[N_B] b;        // true broodstock take rate when B_take > 0
   // initial states and observation error
   vector<lower=0>[smolt_age*N_pop] M_init; // true smolt abundance in years 1:smolt_age
@@ -251,7 +254,9 @@ transformed parameters {
   vector[N_year] eta_year_MS;            // annual logit SAR anomalies
   vector<lower=0,upper=1>[N] s_MS;       // true SAR
   // dispersal and translocation
-  matrix[N_pop,N_pop] P_D = identity_matrix(N_pop); // dispersal matrix padded with zeros 
+  matrix[N_D_pop-1,N_O_pop] mu_alr_D;    // mean of log-ratio dispersal probabilities
+  array[N_year] matrix[N_pop,N_pop] P_D = 
+    rep_array(identity_matrix(N_pop), N_year);    // annual dispersal matrices padded with zeros 
   array[N_year] vector<lower=0,upper=1>[N_pop] b_all = 
     rep_array(rep_vector(0,N_pop), N_year); // broodstock removal rate in all years and pops
   array[N_year] matrix[N_pop,N_pop] P_T;    // unconditional translocation probability matrices
@@ -321,7 +326,7 @@ transformed parameters {
   // constrain "fitted" anomalies to sum to 0 (columns of X should be centered)
   eta_year_M = eta_year_M - mean(eta_year_M);
   eta_year_MS = eta_year_MS - mean(eta_year_MS);
-  // annual population-specific SAR
+  // annual within-population SAR
   s_MS = inv_logit(logit(mu_MS) + mat_lmult(X_MS, beta_MS) + eta_year_MS[year] + sigma_MS * zeta_M);
   
   // Multivariate Matt trick for age vectors (pop-specific mean and within-pop, time-varying)
@@ -334,12 +339,19 @@ transformed parameters {
     p = diag_pre_multiply(inv(row_sums(exp_alr_p)), exp_alr_p);
   }
   
-  // Annual population-specific proportion females
+  // Annual within-population proportion female
   p_F = inv_logit(logit(mu_F) + sigma_pop_F * zeta_pop_F[pop] + sigma_F * zeta_F);
   
-  // Pad straying matrix
-  for(j in 1:N_O_pop) P_D[which_D_pop,which_O_pop[j]] = p_D[j];
-  for(j in which_H_pop) P_D[j,j] = 0; // no direct recruitment to hatchery pops
+  // Annual straying matrices
+  for(j in 1:N_O_pop)
+    mu_alr_D[,j] = log(head(mu_D[j], N_D_pop - 1)) - log(mu_D[j][N_D_pop]);
+  // Inverse log-ratio (softmax) transform of dispersal probabilities
+  for(t in 1:N_year) {
+    matrix[N_D_pop-1,N_O_pop] alr_D = mu_alr_D + diag_post_multiply(to_matrix(zeta_D[t]), sigma_D);
+    matrix[N_D_pop,N_O_pop] exp_alr_D = append_row(exp(alr_D), rep_row_vector(1,N_O_pop));
+    P_D[t][which_D_pop,which_O_pop] = diag_post_multiply(exp_alr_D, inv(col_sums(exp_alr_D)));
+    for(j in which_H_pop) P_D[t][j,j] = 0; // no direct recruitment to hatchery pops
+  }
 
   // Pad broodstock removal rate matrix
   for(i in 1:N_B) b_all[year[which_B[i]]][pop[which_B[i]]] = b[i];
@@ -414,7 +426,7 @@ transformed parameters {
           S_O[t][j,which_U_pop[1]] += R_a;
         } else {
           // use process model
-          S_ai = P_T[t] * P_D[,j] * R_a;
+          S_ai = P_T[t] * P_D[t][,j] * R_a;
           S_a[t][,a] += S_ai;
           S_MF[t] += S_ai * [1 - q_F_a, q_F_a];
           S_O[t][,j] += S_ai;
@@ -512,8 +524,8 @@ model {
 
   // spawner age structure
   mu_p ~ dirichlet(prior_mu_p);
-  to_vector(sigma_pop_p) ~ normal(0,3);
-  to_vector(sigma_p) ~ normal(0,3);
+  sigma_pop_p ~ normal(0,3);
+  sigma_p ~ normal(0,3);
   L_pop_p ~ lkj_corr_cholesky(1); // R_pop_p ~ lkj_corr(1)
   L_p ~ lkj_corr_cholesky(1);     // R_p ~ lkj_corr(1)
   // pop mean age probs logistic MVN
@@ -528,6 +540,11 @@ model {
   zeta_pop_F ~ std_normal(); // eta_pop_F ~ N(0, sigma_pop_F)
   sigma_F ~ normal(0,2);
   zeta_F ~ std_normal();     // logit(p_F[i]) ~ N(eta_pop_F[pop[i]], sigma_F)
+  
+  // dispersal probabilities
+  sigma_D ~ normal(0,3);
+  // alr(P_D[t][which_D_pop,j]) ~ N(alr(mu_D[j]), sigma_D[j])
+  to_array_1d(zeta_D) ~ std_normal();
 
   // initial states
   // (accounting for amalgamation of q_init to q_orphan)
@@ -572,6 +589,7 @@ generated quantities {
   matrix[N_pop,N_age] mu_pop_p; // population mean age distributions
   corr_matrix[N_age-1] R_pop_p; // among-pop correlation matrix of mean log-ratio age distns 
   corr_matrix[N_age-1] R_p;     // correlation matrix of within-pop cohort log-ratio age distns 
+  array[N_year] matrix[N_D_pop,N_O_pop] p_D; // annual dispersal probability matrices
   vector[N] p_HOS = rep_vector(0,N); // true proportion hatchery-origin spawners
   // ?? vector[N_E] LL_E_obs; ??
   vector[N] M_downstream = M;   // total smolts including upstream populations 
@@ -600,6 +618,13 @@ generated quantities {
   // Correlation matrices of log-ratio conditional age-at-return distributions
   R_pop_p = multiply_lower_tri_self_transpose(L_pop_p);
   R_p = multiply_lower_tri_self_transpose(L_p);
+  
+  // Annual dispersal probabilities
+  for(t in 1:N_year) {
+    matrix[N_D_pop-1,N_O_pop] alr_D = mu_alr_D + diag_post_multiply(to_matrix(zeta_D[t]), sigma_D);
+    matrix[N_D_pop,N_O_pop] exp_alr_D = append_row(exp(alr_D), rep_row_vector(1,N_O_pop));
+    p_D[t] = diag_post_multiply(exp_alr_D, inv(col_sums(exp_alr_D)));
+  }
   
   // Pointwise observation log-likelihoods
   for(i in 1:N_upstream) M_downstream[downstream_trap[i]] += M[which_upstream[i]];

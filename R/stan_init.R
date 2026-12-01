@@ -58,8 +58,8 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
   # Crude estimates of dispersal probabilities
   if(life_cycle == "LCRchum") {
     n_Oknown_obs <- n_O_obs[, -1, drop = FALSE]
-    p_D <- aggregate(pmax(n_Oknown_obs, 0.1), list(pop = pop), sum)[-which_H_pop,-1]
-    p_D <- t(sweep(p_D, 2, colSums(p_D), "/"))
+    mu_D <- aggregate(pmax(n_Oknown_obs, 0.1), list(pop = pop), sum)[-which_H_pop,-1]
+    mu_D <- t(sweep(mu_D, 2, colSums(mu_D), "/"))
     # approximate, only used for estimating states below
     n_H_obs <- rowSums(n_Oknown_obs)
     which_H <- which(n_H_obs > 0)
@@ -415,8 +415,6 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         # SAR
         mu_MS = plogis(rnorm(1, mean(qlogis(s_MS)), 0.5)),
         beta_MS = array(rnorm(K_MS, 0, 0.5/apply(abs(X_MS), 2, max))),
-        sigma_pop_MS = runif(1, 0.05, 2),
-        zeta_pop_MS = as.vector(tapply(scale(qlogis(s_MS)), pop, mean)),
         rho_MS = runif(1, 0.1, 0.7),
         sigma_year_MS = runif(1, 0.05, 2), 
         zeta_year_MS = as.vector(tapply(scale(qlogis(s_MS)), year, mean)),
@@ -433,10 +431,13 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_pop_F = rnorm(N_pop, 0, 0.3),
         sigma_F = runif(1, 0.1, 0.5),
         zeta_F = rnorm(N, 0, 0.3),
-        # origin composition, removals
-        p_D = p_D,
+        # dispersal and translocation
+        mu_D = mu_D,
+        sigma_D = runif(nrow(mu_D), 0.5, 1),
+        zeta_D = array(rnorm(N_year * (ncol(mu_D) - 1) * nrow(mu_D)), 
+                       c(N_year, ncol(mu_D) - 1, nrow(mu_D))),
         b = b,
-        # initial states, observation error
+        # initial states and observation error
         M_init = rep(tapply(M_obs, pop, median), each = smolt_age),
         S_init = rep(tapply(S_obs_noNA, pop, median), each = max_age - smolt_age),
         q_init = matrix(colMeans(q_obs), (max_age - smolt_age)*N_pop, N_age, byrow = TRUE),
