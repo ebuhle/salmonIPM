@@ -433,7 +433,7 @@ stan_init <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
         zeta_F = rnorm(N, 0, 0.3),
         # dispersal and translocation
         mu_D = mu_D,
-        sigma_D = runif(nrow(mu_D), 0.5, 1),
+        sigma_D = runif(1, 0.5, 1),
         zeta_D = array(rnorm(N_year * (ncol(mu_D) - 1) * nrow(mu_D)), 
                        c(N_year, ncol(mu_D) - 1, nrow(mu_D))),
         b = b,
