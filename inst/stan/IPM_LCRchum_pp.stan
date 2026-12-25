@@ -342,7 +342,7 @@ transformed parameters {
   for(i in 1:N)
   {
     // This loop is only for hatchery populations
-    if(indx_H[i])
+    if(indx_H[i] == 1)
     {
       row_vector[N_age] S_H_a;  // hatchery spawners by age
       
@@ -366,7 +366,7 @@ transformed parameters {
   for(i in 1:N)
   {
     // This loop is only for wild populations
-    if(!indx_H[i])
+    if(indx_H[i] == 0)
     {
       int ii;                        // index into S_init and q_init
       // number of orphan age classes <lower=0,upper=N_age>
