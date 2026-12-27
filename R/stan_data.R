@@ -123,7 +123,6 @@ stan_data <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
   }
   
   # Origin-frequency, sex-frequency, and fecundity data
-  # Conditional broodstock transfer probabilities
   if(life_cycle == "LCRchum") {
     if(any(is.na(n_M_obs + n_F_obs))) 
       stop("NA found in compositional data (n_[M|F]_obs). If a sex was not seen ",
@@ -162,6 +161,7 @@ stan_data <- function(stan_model = c("IPM_SS_np","IPM_SSiter_np","IPM_SS_pp","IP
       }
     }
     
+    # Conditional broodstock transfer probabilities
     n_B_obs <- fish_data[, grep("n_B", names(fish_data))]
     if(any(is.na(n_B_obs))) 
       stop("NA found in compositional data (n_B_obs). If an origin was not seen ",

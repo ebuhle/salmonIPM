@@ -37,10 +37,10 @@
 #'   diagnostics. See that function's documentation for available diagnostic
 #'   functions, syntax and examples. The default summaries are `mean`, `sd`, and
 #'   `~ quantile(.x, probs)`, and the default [diagnostics] are the bulk
-#'   effective sample size [ess_bulk()] and the Gelman-Rubin potential scale
-#'   reduction factor [rhat()]. If other summary or diagnostic functions are
-#'   specified via `funs`, they override the defaults rather than augmenting
-#'   them.
+#'   effective sample size [posterior::ess_bulk()] and the Gelman-Rubin
+#'   potential scale reduction factor [posterior::rhat()]. If other summary or
+#'   diagnostic functions are specified via `funs`, they override the defaults
+#'   rather than augmenting them.
 #'
 #'   If `pars` includes correlation matrices, only the lower triangular elements
 #'   are returned. This avoids redundant summary output as well as false

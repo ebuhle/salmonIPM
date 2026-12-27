@@ -16,11 +16,12 @@ stan_mean <- function(object, pars) {
 
 #' Extract posterior samples for a single parameter
 #'
-#' Wrapper for [extract()] applied to the `stanfit` component of a fitted [salmonIPMfit] object.
-#' Unlike [extract()], only returns the first element, not a named list. This is useful for
-#' obtaining the samples for a single parameter (of any dimension), though generally
-#' `as.matrix(object, par)` is preferred.
-#' 
+#' Wrapper for [rstan::extract()] applied to the `stanfit` component of a fitted
+#' [salmonIPMfit] object. Unlike [rstan::extract()], only returns the first
+#' element, not a named list. This is useful for obtaining the samples for a
+#' single parameter (of any dimension), though generally `as.matrix(object,
+#' par)` is preferred.
+#'
 #' @param object An object of class [salmonIPMfit].
 #' @param par Character string giving quantity to return.
 #' @importFrom rstan extract

@@ -10,95 +10,149 @@
 #'   simulate. Currently available options are spawner-to-spawner (`"SS"`, the default), 
 #'   iteroparous spawner-to-spawner (`"SSiter"`), or spawner-smolt-spawner (`"SMS"`).
 #' @param pars Named list of (hyper)parameters to be used for simulations:
-#'   * `mu_alpha`  Hyper-mean of log intrinsic productivity.
-#'   * `mu_alpha_W`,`mu_alpha_H` Hyper-means of log intrinsic productivity for 
+#'   
+#'   `mu_alpha`  Hyper-mean of log intrinsic productivity.
+#'   
+#'   `mu_alpha_W,mu_alpha_H` Hyper-means of log intrinsic productivity for 
 #'   wild- and hatchery-origin spawners, respectively. If they differ, both must be 
 #'   specified and `mu_alpha` must not be used (and conversely). 
-#'   * `beta_alpha`  Vector of regression coefficients for log intrinsic productivity.
+#'   
+#'   `beta_alpha`  Vector of regression coefficients for log intrinsic productivity.
 #'   Must be specified if `par_models` includes `alpha ~ ...`; otherwise will be ignored
 #'   and may be omitted.
-#'   * `sigma_alpha`  Hyper-SD of log intrinsic productivity.
-#'   * `mu_Rmax`  If `life_cycle == "SS"`, hyper-mean of log maximum recruitment.
-#'   * `mu_Rmax_W`,`mu_Rmax_H` Hyper-means of log maximum recruitment for 
+#'   
+#'   `sigma_alpha`  Hyper-SD of log intrinsic productivity.
+#'   
+#'   `mu_Rmax`  If `life_cycle` is `"SS"`, hyper-mean of log maximum recruitment.
+#'   
+#'   `mu_Rmax_W,mu_Rmax_H` Hyper-means of log maximum recruitment for 
 #'   wild- and hatchery-origin spawners, respectively. If they differ, both must be 
 #'   specified and `mu_Rmax` must not be used (and conversely). 
-#'   * `beta_Rmax`  If `life_cycle == "SS"`, vector of regression coefficients for 
+#'   
+#'   `beta_Rmax`  If `life_cycle` is `"SS"`, vector of regression coefficients for 
 #'   log maximum recruitment. Must be specified if `par_models` includes `Rmax ~ ...`; 
 #'   otherwise will be ignored and may be omitted.
-#'   * `sigma_Rmax`  If `life_cycle == "SS"`, hyper-SD of log maximum recruitment.
-#'   * `rho_alphaRmax`  If `life_cycle == "SS"`, correlation between population-level
+#'   
+#'   `sigma_Rmax`  If `life_cycle` is `"SS"`, hyper-SD of log maximum recruitment.
+#'   
+#'   `rho_alphaRmax`  If `life_cycle` is `"SS"`, correlation between population-level
 #'   log(alpha) and log(Rmax).
-#'   * `rho_WH` If either `mu_alpha` or `mu_[R|M]max` differ by rearing type, correlation 
+#'   
+#'   `rho_WH` If either `mu_alpha` or `mu_[R|M]max` differ by rearing type, correlation 
 #'   between the respective `_W` and `_H` population-level parameters.
-#'   * `beta_R`  If `life_cycle == "SS"`, vector of regression coefficients for 
+#'   
+#'   `beta_R`  If `life_cycle` is `"SS"`, vector of regression coefficients for 
 #'   log recruitment. Must be specified if `par_models` includes `R ~ ...`; 
 #'   otherwise will be ignored and may be omitted.
-#'   * `rho_R`  If `life_cycle == "SS"`, AR(1) coefficient of brood-year 
+#'   
+#'   `rho_R`  If `life_cycle` is `"SS"`, AR(1) coefficient of brood-year 
 #'   log productivity anomalies.
-#'   * `sigma_year_R`  If `life_cycle == "SS"`, hyper-SD of brood-year 
+#'   
+#'   `sigma_year_R`  If `life_cycle` is `"SS"`, hyper-SD of brood-year 
 #'   log productivity anomalies.
-#'   * `sigma_R`  If `life_cycle == "SS"`, unique recruitment process error SD.
-#'   * `mu_Mmax`  If `life_cycle == "SMS"`, hyper-mean of log maximum smolt recruitment.
-#'   * `beta_Mmax`  If `life_cycle == "SMS"`, vector of regression coefficients for 
+#'   
+#'   `sigma_R`  If `life_cycle` is `"SS"`, unique recruitment process error SD.
+#'   
+#'   `mu_Mmax`  If `life_cycle` is `"SMS"`, hyper-mean of log maximum smolt recruitment.
+#'   
+#'   `beta_Mmax`  If `life_cycle` is `"SMS"`, vector of regression coefficients for 
 #'   log maximum smolt recruitment.
-#'   * `mu_Mmax_W`,`mu_Mmax_H` Hyper-means of log maximum smolt recruitment for 
+#'   
+#'   `mu_Mmax_W`,`mu_Mmax_H` Hyper-means of log maximum smolt recruitment for 
 #'   wild- and hatchery-origin spawners, respectively. If they differ, both must be specified
 #'   and `mu_Mmax` must not be used (and conversely). 
-#'   * `sigma_Mmax`  If `life_cycle == "SMS"`, hyper-SD of log maximum smolt recruitment.
-#'   * `rho_alphaMmax`  If `life_cycle == "SMS"`, correlation between log(alpha) and log(Mmax).
-#'   * `beta_M`  If `life_cycle == "SMS"`, vector of regression coefficients for
+#'   
+#'   `sigma_Mmax`  If `life_cycle` is `"SMS"`, hyper-SD of log maximum smolt recruitment.
+#'   
+#'   `rho_alphaMmax`  If `life_cycle` is `"SMS"`, correlation between log(alpha) and log(Mmax).
+#'   
+#'   `beta_M`  If `life_cycle` is `"SMS"`, vector of regression coefficients for
 #'   log smolt recruitment. Must be specified if `par_models` includes `M ~ ...`; 
 #'   otherwise will be ignored and may be omitted.
-#'   * `rho_M`  If `life_cycle == "SMS"`, AR(1) coefficient of spawner-smolt log
+#'   
+#'   `rho_M`  If `life_cycle` is `"SMS"`, AR(1) coefficient of spawner-smolt log
 #'   productivity anomalies.
-#'   * `sigma_year_M`  If `life_cycle == "SMS"`, process error SD 
+#'   
+#'   `sigma_year_M`  If `life_cycle` is `"SMS"`, process error SD 
 #'   of spawner-smolt log productivity anomalies.
-#'   * `sigma_M`  If `life_cycle == "SMS"`,
+#'   
+#'   `sigma_M`  If `life_cycle` is `"SMS"`,
 #'   SD of unique spawner-smolt productivity process errors.
-#'   * `mu_MS`  If `life_cycle == "SMS"`, mean SAR.
-#'   * `beta_MS`  If `life_cycle == "SMS"`, vector of regression coefficients for 
+#'   
+#'   `mu_MS`  If `life_cycle` is `"SMS"`, mean SAR.
+#'   
+#'   `beta_MS`  If `life_cycle` is `"SMS"`, vector of regression coefficients for 
 #'   logit SAR anomalies. Must be specified if `par_models` includes `s_MS ~ ...`; 
 #'   otherwise will be ignored and may be omitted.
-#'   * `rho_MS`  If `life_cycle == "SMS"`, AR(1) coefficient for logit SAR anomalies.
-#'   * `sigma_year_MS`  If `life_cycle == "SMS"`, process error SD of logit SAR anomalies.
-#'   * `sigma_MS`  If `life_cycle == "SMS"`, SD of unique logit SAR process errors.
-#'   * `mu_p`  Among-population mean simplex of age distributions.
-#'   * `sigma_pop_p`  Vector of among-population SDs of mean log-ratio age distributions.
-#'   * `R_pop_p`  Among-population correlation matrix of mean log-ratio age distributions. 
-#'   * `sigma_pop_p`  Vector of SDs of log-ratio cohort age distributions.
-#'   * `R_pop_p`  Correlation matrix of cohort log-ratio age distributions. 
-#'   * `sigma_p`  Vector of SDs of log-ratio cohort age distributions.
-#'   * `R_p`  Correlation matrix of cohort log-ratio age distributions. 
-#'   * `mu_SS`  If `life_cycle == "SSiter"`, mean kelt survival.
-#'   * `beta_SS`  If `life_cycle == "SSiter"`, vector of regression coefficients for 
-#'   logit kelt survival. Must be specified if `par_models` includes `s_SS ~ ...`; 
-#'   otherwise will be ignored and may be omitted.
-#'   * `rho_SS`  If `life_cycle == "SSiter"`, AR(1) coefficient for annual logit kelt survival anomalies.
-#'   * `sigma_year_SS`  If `life_cycle == "SSiter"`, process error SD of annual logit kelt survival anomalies.
-#'   * `sigma_SS`  If `life_cycle == "SSiter"`, SD of unique logit kelt survival process errors.
-#'   * `tau`  If `life_cycle != "SMS"`, spawner observation error SD.
-#'   * `tau_M`  If `life_cycle == "SMS"`, smolt observation error SD.
-#'   * `tau_S`  If `life_cycle == "SMS"`, pawner observation error SD.
-#'   * `S_init`  Scalar giving median of initial spawning population size. 
+#'   
+#'   `rho_MS`  If `life_cycle` is `"SMS"`, AR(1) coefficient for logit SAR anomalies.
+#'   
+#'   `sigma_year_MS`  If `life_cycle` is `"SMS"`, process error SD of logit SAR anomalies.
+#'   
+#'   `sigma_MS`  If `life_cycle` is `"SMS"`, SD of unique logit SAR process errors.
+#'   
+#'   `mu_p`  Among-population mean simplex of age distributions.
+#'   
+#'   `sigma_pop_p`  Vector of among-population SDs of mean log-ratio age distributions.
+#'   
+#'   `R_pop_p`  Among-population correlation matrix of mean log-ratio age distributions. 
+#'   
+#'   `sigma_pop_p`  Vector of SDs of log-ratio cohort age distributions.
+#'   
+#'   `R_pop_p`  Correlation matrix of cohort log-ratio age distributions. 
+#'   
+#'   `sigma_p`  Vector of SDs of log-ratio cohort age distributions.
+#'   
+#'   `R_p`  Correlation matrix of cohort log-ratio age distributions. 
+#'   
+#'   `mu_SS`  If `life_cycle` is `"SSiter"`, mean kelt survival.
+#'   
+#'   `beta_SS`  If `life_cycle` is `"SSiter"`, vector of regression coefficients for 
+#'   logit kelt survival. Must be specified if `par_models` includes `s_SS ~ ...` 
+#'   but otherwise will be ignored and may be omitted.
+#'   
+#'   `rho_SS`  If `life_cycle` is `"SSiter"`, AR(1) coefficient for annual logit kelt survival anomalies.
+#'   
+#'   `sigma_year_SS`  If `life_cycle` is `"SSiter"`, process error SD of annual logit kelt survival anomalies.
+#'   
+#'   `sigma_SS`  If `life_cycle` is `"SSiter"`, SD of unique logit kelt survival process errors.
+#'   
+#'   `tau`  If `life_cycle` is `"SS"` or `"SSiter"`, spawner observation error SD.
+#'   
+#'   `tau_M`  If `life_cycle` is `"SMS"`, smolt observation error SD.
+#'   
+#'   `tau_S`  If `life_cycle` is `"SMS"`, pawner observation error SD.
+#'   
+#'   `S_init`  Scalar giving median of initial spawning population size. 
 #'   If both `S_init` and `S_init_K` are specified, the latter is ignored. 
-#'   * `S_init_K`  Scalar giving median of initial spawning population size as a fraction of carrying capacity. 
+#'   
+#'   `S_init_K`  Scalar giving median of initial spawning population size as a fraction of carrying capacity. 
 #'   Note that if `alpha < 1`, `K` is undefined and specifying `S_init_K` will result in an error.
 #' @param N_age Number of (maiden) adult age classes.
 #' @param max_age Oldest (maiden) adult age class.
 #' @param ages For multi-stage models, a named list giving the fixed ages
-#'   in years of all subadult life stages. For example, if `life_cycle == "SMS"`, 
+#'   in years of all subadult life stages. For example, if `life_cycle` is `"SMS"`, 
 #'   `list(M = a)` where `a` is integer smolt age.
 #' @param fish_data Data frame with columns:
-#'   * `pop`  Numeric, character or factor population ID.  
-#'   * `year`  Numeric or integer giving the year the fish spawned (i.e., the brood year).
-#'   * `A`  Spawning habitat size (either stream length or area). Will often be 
+#'   
+#'   `pop`  Numeric, character or factor population ID.  
+#'   
+#'   `year`  Numeric or integer giving the year the fish spawned (i.e., the brood year).
+#'   
+#'   `A`  Spawning habitat size (either stream length or area). Will often be 
 #'   time-invariant within a population, but need not be.   
-#'   * `p_HOS`  True fraction of hatchery-origin spawners.
-#'   * `F_rate`  Total harvest rate (proportion) of natural-origin fish.   
-#'   * `b`  Adult hatchery broodstock removal rate.
-#'   * `n_age_obs`  Number of spawners sampled for age composition.
-#'   * `n_HW_obs`  Number of spawners sampled for hatchery / wild origin.
-#'   * `...`  Additional variables to be used as covariates.  
+#'   
+#'   `p_HOS`  True fraction of hatchery-origin spawners.
+#'   
+#'   `F_rate`  Total harvest rate (proportion) of natural-origin fish.   
+#'   
+#'   `b`  Adult hatchery broodstock removal rate.
+#'   
+#'   `n_age_obs`  Number of spawners sampled for age composition.
+#'   
+#'   `n_HW_obs`  Number of spawners sampled for hatchery / wild origin.
+#'   
+#'   `...`  Additional variables to be used as covariates.  
 #' @inheritParams salmonIPM
 #'
 #' @return A named list with elements

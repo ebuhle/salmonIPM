@@ -361,7 +361,7 @@ transformed parameters {
   // Pad broodstock removal rate matrix
   for(i in 1:N_B) b_all[year[which_B[i]]][pop[which_B[i]]] = b[i];
 
-  // Annual unconditional broodstock transfer probabilities
+  // Annual unconditional broodstock translocation probabilities
   for(t in 1:N_year)
     P_T[t] = diag_post_multiply(P_B[t], b_all[t]) + diag_matrix(1 - b_all[t]);
 
